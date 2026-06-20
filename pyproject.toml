@@ -1,0 +1,17 @@
+[project]
+name = "megasena-suggester"
+version = "0.1.0"
+description = "Aplicativo desktop (Tkinter) para análise histórica e sugestão estatístico-aleatória de apostas da Mega-Sena"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "openpyxl>=3.1",
+    "numpy>=1.24",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
