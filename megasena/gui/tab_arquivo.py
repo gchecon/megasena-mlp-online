@@ -72,7 +72,7 @@ class TabArquivo(ttk.Frame):
             messagebox.showwarning("Atenção", "Selecione primeiro o arquivo de resultados.")
             return
         try:
-            inseridos, total_planilha = loader.load_excel_to_db(caminho)
+            inseridos, total_planilha, avisos = loader.load_excel_to_db(caminho)
         except loader.PlanilhaInvalidaError as e:
             messagebox.showerror("Planilha inválida", str(e))
             return
@@ -84,6 +84,17 @@ class TabArquivo(ttk.Frame):
             f"{inseridos} concurso(s) novo(s) incluído(s) "
             f"(planilha continha {total_planilha} linha(s) no total)."
         )
+
+        if avisos:
+            primeiros = avisos[:10]
+            sufixo = f"\n... e mais {len(avisos) - 10} linha(s)." if len(avisos) > 10 else ""
+            messagebox.showwarning(
+                "Linhas ignoradas na carga",
+                f"{len(avisos)} linha(s) foram ignoradas por dados inválidos:\n\n"
+                + "\n".join(primeiros)
+                + sufixo,
+            )
+
         self._refresh_count()
         if self.on_data_changed:
             self.on_data_changed()

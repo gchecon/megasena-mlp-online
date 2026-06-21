@@ -77,3 +77,30 @@ def format_bets_as_text(apostas: list[list[int]]) -> str:
         numeros = " - ".join(f"{n:02d}" for n in jogo)
         linhas.append(f"Jogo {i:02d}: {numeros}")
     return "\n".join(linhas) + "\n"
+
+
+def format_bets_with_stats(
+    apostas: list[list[int]],
+    freq: np.ndarray,
+    atraso: np.ndarray,
+    n_concursos: int,
+) -> str:
+    """Formata os jogos com estatísticas de frequência e atraso por dezena."""
+    linhas = [
+        f"Apostas sugeridas – Mega-Sena  ({n_concursos} concursos históricos)",
+        "=" * 58,
+        "",
+    ]
+    col_dez  = "Dez"
+    col_freq = "Freq"
+    col_atr  = "Atraso"
+    for i, jogo in enumerate(apostas, start=1):
+        numeros_str = " - ".join(f"{n:02d}" for n in jogo)
+        linhas.append(f"Jogo {i:02d}: {numeros_str}")
+        linhas.append(f"  {col_dez:>4}  {col_freq:>5}  {col_atr:>6}")
+        for n in jogo:
+            f = int(freq[n - 1])
+            a = int(atraso[n - 1])
+            linhas.append(f"  {n:>4}  {f:>5}  {a:>6} conc.")
+        linhas.append("")
+    return "\n".join(linhas)

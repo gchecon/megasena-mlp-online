@@ -22,25 +22,65 @@ uv run python main.py
 ## Estrutura do projeto
 
 ```
-megasena_app/
-├── main.py                      # ponto de entrada
-├── pyproject.toml               # dependências (gerenciadas via uv)
-├── uv.lock
-├── CLAUDE.md                    # contexto para continuação com Claude Code
+megasena-mlp-online/
+├── main.py                        # ponto de entrada
+├── pyproject.toml                 # dependências (gerenciadas via uv)
+├── megasena.spec                  # configuração de build PyInstaller
 ├── megasena/
-│   ├── paths.py                 # caminhos centrais (results/, db, config)
-│   ├── config.py                # persiste o último caminho navegado
-│   ├── database.py              # camada SQLite (tabela `concursos`)
-│   ├── loader.py                # carga da planilha Caixa -> SQLite
-│   ├── statistics_engine.py     # atraso, frequência, dezena, bayesiano
-│   ├── generator.py             # geração de apostas + blend do dial
+│   ├── paths.py                   # caminhos centrais (results/, db, config)
+│   ├── config.py                  # persiste último caminho e pesos estatísticos
+│   ├── database.py                # camada SQLite (tabela `concursos`)
+│   ├── loader.py                  # carga + validação da planilha Caixa → SQLite
+│   ├── statistics_engine.py       # atraso, frequência, dezena, bayesiano
+│   ├── generator.py               # geração de apostas + blend do dial
 │   └── gui/
-│       ├── app.py               # janela principal (Notebook 3 abas)
-│       ├── tab_arquivo.py        # aba 1: localizar/carregar planilha
-│       ├── tab_verificacao.py    # aba 2: checar/completar concursos faltantes
-│       └── tab_apostas.py        # aba 3: dial + geração de prognósticos
-└── results/                     # criado automaticamente (banco + config.json)
+│       ├── app.py                 # janela principal (Notebook 4 abas)
+│       ├── tab_arquivo.py         # aba 1: localizar/carregar planilha
+│       ├── tab_verificacao.py     # aba 2: checar/completar concursos faltantes
+│       ├── tab_estatisticas.py    # aba 3: tabela estatística dos 60 números
+│       └── tab_apostas.py         # aba 4: dial + pesos + geração de prognósticos
+├── tests/                         # suíte pytest (63 testes, sem display)
+│   ├── conftest.py
+│   ├── test_database.py
+│   ├── test_loader.py
+│   ├── test_statistics_engine.py
+│   └── test_generator.py
+└── results/                       # criado automaticamente (banco + config.json)
 ```
+
+## Empacotamento (executável standalone)
+
+Para distribuir sem exigir Python instalado, use o PyInstaller via `megasena.spec`:
+
+```bash
+uv sync --group dev          # instala PyInstaller (e pytest)
+uv run pyinstaller megasena.spec
+```
+
+O executável e todas as dependências ficam em `dist/megasena/`. Distribua
+essa pasta inteira; a subpasta `results/` (banco + config) é criada
+automaticamente ao lado do `.exe` na primeira execução.
+
+> **Nota:** o modo `onedir` (pasta) foi escolhido sobre `onefile` porque
+> resulta em inicialização significativamente mais rápida — nenhuma
+> descompressão temporária é necessária.
+
+## Testes
+
+A suíte cobre `database`, `loader`, `statistics_engine` e `generator` com
+63 testes pytest (sem Tkinter, sem display).
+
+```bash
+# Instalar dependências de desenvolvimento (só na primeira vez)
+uv sync --group dev
+
+# Rodar todos os testes
+uv run pytest tests/ -v
+```
+
+Os testes de banco de dados usam SQLite in-memory (sem tocar em
+`results/megasena.db`). Os testes de loader criam arquivos `.xlsx` temporários
+via `tmp_path` do pytest.
 
 ## Fluxo de uso
 
@@ -49,13 +89,19 @@ megasena_app/
    salvo (`results/config.json`) e será o ponto de partida na próxima
    navegação. Em seguida, clique em "Carregar para o banco" — apenas
    concursos ainda não existentes na tabela `concursos` serão inseridos.
+   Linhas com dados inválidos (dezenas fora de 1–60, data ausente, dezenas
+   repetidas) são ignoradas e listadas em um aviso.
 2. **Aba "Verificação"**: clique em "Verificar sequência de concursos" para
    detectar buracos entre o primeiro e o último concurso gravados. Selecione
    um concurso faltante na lista e preencha data + 6 dezenas para incluí-lo
    manualmente.
-3. **Aba "Apostas Sugeridas"**: defina a quantidade de jogos (sempre aposta
-   mínima, 6 dezenas), ajuste o dial entre "Estatístico" e "Aleatório" e
-   clique em "Gerar prognóstico". Use "Salvar como .txt" para exportar.
+3. **Aba "Estatísticas"**: clique em "Analisar" para ver a tabela com os 60
+   números ordenados pela Nota Final (pontuação combinada). Clique em qualquer
+   cabeçalho de coluna para reordenar por Frequência, Atraso, Bayesiano ou Nº.
+4. **Aba "Apostas Sugeridas"**: configure os pesos dos critérios estatísticos
+   (persistidos entre sessões), ajuste o dial entre "Estatístico" e "Aleatório",
+   defina a quantidade de jogos e clique em "Gerar prognóstico". O resultado
+   exibe frequência e atraso por dezena. Use "Salvar como .txt" para exportar.
 
 ## Nota sobre os critérios estatísticos
 

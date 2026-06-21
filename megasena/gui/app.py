@@ -7,6 +7,7 @@ from tkinter import ttk
 from .. import database
 from .tab_apostas import TabApostas
 from .tab_arquivo import TabArquivo
+from .tab_estatisticas import TabEstatisticas
 from .tab_verificacao import TabVerificacao
 
 
@@ -27,6 +28,7 @@ class App(tk.Tk):
 
         notebook.add(self.tab_arquivo, text="Arquivo / Carga")
         notebook.add(self.tab_verificacao, text="Verificação")
+        notebook.add(TabEstatisticas(notebook), text="Estatísticas")
         notebook.add(TabApostas(notebook), text="Apostas Sugeridas")
 
     def _on_data_changed(self) -> None:

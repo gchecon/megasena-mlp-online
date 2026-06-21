@@ -11,9 +11,17 @@ from typing import Any
 
 from .paths import CONFIG_PATH, ensure_results_dir
 
+_STAT_WEIGHTS_DEFAULTS: dict[str, int] = {
+    "atraso": 35,
+    "frequencia": 30,
+    "dezena": 15,
+    "bayesiano": 20,
+}
+
 _DEFAULTS: dict[str, Any] = {
     "last_file_path": "",
     "last_dir": str(Path.home()),
+    "stat_weights": dict(_STAT_WEIGHTS_DEFAULTS),
 }
 
 
@@ -52,3 +60,14 @@ def get_initial_dir() -> str:
 
 def get_last_file_path() -> str:
     return load_config().get("last_file_path", "")
+
+
+def get_stat_weights() -> dict[str, int]:
+    saved = load_config().get("stat_weights", {})
+    return {k: int(saved.get(k, v)) for k, v in _STAT_WEIGHTS_DEFAULTS.items()}
+
+
+def save_stat_weights(weights: dict[str, int]) -> None:
+    cfg = load_config()
+    cfg["stat_weights"] = weights
+    save_config(cfg)
