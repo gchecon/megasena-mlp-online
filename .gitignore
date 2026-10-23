@@ -3,3 +3,16 @@ __pycache__/
 .venv/
 results/
 *.db
+
+# IDEs / editores
+.idea/
+.vscode/
+.vs/
+.fleet/
+.zed/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.spyproject/
+.spyderproject
+.ropeproject/
