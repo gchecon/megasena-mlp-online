@@ -29,10 +29,12 @@ componente aleatório, controlado por um "dial" estatístico↔aleatório.
 | `megasena/config.py`                 | json com `last_file_path`, `last_dir` e `stat_weights` (pesos persistidos)              |
 | `megasena/database.py`               | schema SQLite (`concursos`), CRUD, `get_missing_concursos()`                            |
 | `megasena/loader.py`                 | `load_excel_to_db()` — valida colunas, valores e insere só o que falta; retorna avisos  |
+| `megasena/downloader.py`             | `baixar_historico()` — baixa o XLSX da Caixa, valida e salva em `results/` (stdlib only)|
+| `baixar_megasena.py`                 | CLI de download; reutiliza `megasena/downloader.py`                                     |
 | `megasena/statistics_engine.py`      | `compute_statistical_weights()` — vetor de 60 pesos (atraso, freq, dezena, bayes)       |
 | `megasena/generator.py`              | `blend_weights()` (dial) + `generate_bets()` + `format_bets_with_stats()`              |
 | `megasena/gui/app.py`                | janela principal, `ttk.Notebook` com as 4 abas                                          |
-| `megasena/gui/tab_arquivo.py`        | aba 1 — localizar/carregar planilha; exibe avisos de linhas inválidas                   |
+| `megasena/gui/tab_arquivo.py`        | aba 1 — localizar/carregar planilha OU baixar da Caixa e carregar; exibe avisos        |
 | `megasena/gui/tab_verificacao.py`    | aba 2 — checar e preencher concursos faltantes na sequência                             |
 | `megasena/gui/tab_estatisticas.py`   | aba 3 — tabela dos 60 números com Freq/Atraso/Bayesiano/Nota Final; ordenável           |
 | `megasena/gui/tab_apostas.py`        | aba 4 — dial, pesos configuráveis, geração e exportação de prognósticos com stats       |
