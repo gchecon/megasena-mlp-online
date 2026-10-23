@@ -19,11 +19,24 @@ uv sync
 uv run python main.py
 ```
 
+### Download pela linha de comando
+
+O mesmo download está disponível fora da interface (execute a partir da raiz
+do projeto):
+
+```bash
+uv run python baixar_megasena.py
+uv run python baixar_megasena.py --destino caminho/arquivo.xlsx --timeout 25 --tentativas 3
+```
+
+Este script apenas salva o `.xlsx`; não altera o banco SQLite.
+
 ## Estrutura do projeto
 
 ```
 megasena-mlp-online/
 ├── main.py                        # ponto de entrada
+├── baixar_megasena.py             # CLI: baixa a planilha oficial da Caixa
 ├── pyproject.toml                 # dependências (gerenciadas via uv)
 ├── megasena.spec                  # configuração de build PyInstaller
 ├── megasena/
@@ -31,11 +44,12 @@ megasena-mlp-online/
 │   ├── config.py                  # persiste último caminho e pesos estatísticos
 │   ├── database.py                # camada SQLite (tabela `concursos`)
 │   ├── loader.py                  # carga + validação da planilha Caixa → SQLite
+│   ├── downloader.py              # download + validação do XLSX direto da Caixa
 │   ├── statistics_engine.py       # atraso, frequência, dezena, bayesiano
 │   ├── generator.py               # geração de apostas + blend do dial
 │   └── gui/
 │       ├── app.py                 # janela principal (Notebook 4 abas)
-│       ├── tab_arquivo.py         # aba 1: localizar/carregar planilha
+│       ├── tab_arquivo.py         # aba 1: localizar/baixar/carregar planilha
 │       ├── tab_verificacao.py     # aba 2: checar/completar concursos faltantes
 │       ├── tab_estatisticas.py    # aba 3: tabela estatística dos 60 números
 │       └── tab_apostas.py         # aba 4: dial + pesos + geração de prognósticos
@@ -91,6 +105,15 @@ via `tmp_path` do pytest.
    concursos ainda não existentes na tabela `concursos` serão inseridos.
    Linhas com dados inválidos (dezenas fora de 1–60, data ausente, dezenas
    repetidas) são ignoradas e listadas em um aviso.
+
+   **OU**, clique em "Baixar da Internet e carregar" para obter a planilha
+   diretamente do site da Caixa, sem precisar baixá-la manualmente. O arquivo
+   é validado (integridade do XLSX, sequência de concursos, dezenas válidas e
+   conferência com o último concurso informado pela API da Caixa), salvo em
+   `results/megasena_resultados.xlsx` e carregado no banco com as mesmas
+   regras e mensagens do botão "Carregar para o banco". O download roda em
+   segundo plano, sem travar a janela. Se o histórico baixado estiver
+   desatualizado em relação à API, o arquivo local existente é preservado.
 2. **Aba "Verificação"**: clique em "Verificar sequência de concursos" para
    detectar buracos entre o primeiro e o último concurso gravados. Selecione
    um concurso faltante na lista e preencha data + 6 dezenas para incluí-lo
